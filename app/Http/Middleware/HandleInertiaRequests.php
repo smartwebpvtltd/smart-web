@@ -36,27 +36,31 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $currentWorkspace = null;
+        $user = $request->user();
 
-        if ($request->user()) {
+        if ($user) {
             $workspaceId = session('workspace_id');
 
             if ($workspaceId) {
-                $currentWorkspace = $request->user()
+                $currentWorkspace = $user
                     ->workspaces()
                     ->where('workspaces.id', $workspaceId)
                     ->first();
             }
 
             if (! $currentWorkspace) {
-                $currentWorkspace = $request->user()->ownedWorkspaces()->first();
+                $currentWorkspace = $user->ownedWorkspaces()->first();
             }
+
+            // Eager load workspaces for the user
+            $user->load('ownedWorkspaces', 'workspaces');
         }
 
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
             ],
             'workspace' => $currentWorkspace,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
