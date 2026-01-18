@@ -31,8 +31,12 @@ export interface SharedData {
 
 export interface User {
     id: number;
-    name: string;
+    first_name: string;
+    middle_name?: string | null;
+    last_name: string;
+    name?: string; // Kept for backwards compatibility
     email: string;
+    phone_number: string;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
